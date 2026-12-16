@@ -26,7 +26,8 @@ export default {async fetch(request,env){
  let response;
  if(path.startsWith('/api/')){
   const headers=new Headers(request.headers);headers.set('cookie',`aurevia_session=${session}`);
-  response=await env.WORKSPACES.get(env.WORKSPACES.idFromName(session)).fetch(new Request(request,{headers}));
+  const forwarded=new Request(request.url,{method:request.method,headers,redirect:'manual',...(['GET','HEAD'].includes(request.method)?{}:{body:request.body,duplex:'half'})});
+  response=await env.WORKSPACES.get(env.WORKSPACES.idFromName(session)).fetch(forwarded);
  }else{
   if(!['GET','HEAD'].includes(request.method))return json({error:'Method not allowed'},405);
   if(path==='/'){url.pathname='/index.html';response=await env.ASSETS.fetch(new Request(url,request));}

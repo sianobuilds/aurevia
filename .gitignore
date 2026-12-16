@@ -32,3 +32,10 @@ cloudflare/routes.mjs
 cloudflare/mock-payment.mjs
 .wrangler/
 .dev.vars*
+
+# Generated Cloudflare files
+cloudflare/public/
+cloudflare/routes.mjs
+cloudflare/mock-payment.mjs
+.wrangler/
+.dev.vars*
