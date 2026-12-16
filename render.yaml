@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: aurevia-corporate
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: AUREVIA_PUBLIC
+        value: "1"

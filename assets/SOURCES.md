@@ -1,0 +1,1 @@
+Original architectural vector fallback: architecture.svg. Optional illustrative stock photographs fetched during installation (not AUREVIA staff or offices): Pexels photo IDs 4200598 and 36712834. See https://www.pexels.com/license/ . Photo availability and licensing must be verified before commercial deployment.

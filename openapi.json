@@ -1,0 +1,287 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AUREVIA Demo API",
+    "version": "1.1.0",
+    "description": "가상 데이터 전용. 쿠키 워크스페이스 격리; 상용 인증 및 PG 연동 미구현. action별 data는 서버 코드 참조."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "서버 상태",
+        "responses": {
+          "200": {
+            "description": "JSON response"
+          }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "summary": "현재 데모 워크스페이스 상태",
+        "responses": {
+          "200": {
+            "description": "JSON response"
+          }
+        }
+      }
+    },
+    "/api/ledger": {
+      "get": {
+        "summary": "가상 결제 이벤트 및 정합성",
+        "responses": {
+          "200": {
+            "description": "JSON response"
+          }
+        }
+      }
+    },
+    "/api/schema": {
+      "get": {
+        "summary": "실제 SQLite 스키마",
+        "responses": {
+          "200": {
+            "description": "JSON response"
+          }
+        }
+      }
+    },
+    "/api/action": {
+      "post": {
+        "summary": "시연 역할별 업무 명령 (실제 인증 아님)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action",
+                  "revision"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "identity",
+                      "request",
+                      "accept",
+                      "reject",
+                      "book",
+                      "pay",
+                      "refund",
+                      "sign",
+                      "complete",
+                      "message",
+                      "submit-review",
+                      "report",
+                      "moderate",
+                      "expert-save",
+                      "reverify",
+                      "verify",
+                      "save-rule",
+                      "add-rule",
+                      "policy-save",
+                      "settle",
+                      "reset",
+                      "diagnose"
+                    ]
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "requestKey": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 100
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "consumer",
+                      "expert",
+                      "admin",
+                      "review"
+                    ]
+                  },
+                  "arg": {
+                    "type": "string"
+                  },
+                  "expertId": {
+                    "type": "string"
+                  },
+                  "caseId": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "정상 또는 동일 키 재실행 결과"
+          },
+          "400": {
+            "description": "검증 실패"
+          },
+          "403": {
+            "description": "출처 오류"
+          },
+          "409": {
+            "description": "revision 충돌"
+          },
+          "415": {
+            "description": "JSON 요청 필요"
+          }
+        },
+        "security": [
+          {
+            "DemoRole": []
+          }
+        ]
+      }
+    },
+    "/api/payment-attempts": {
+      "get": {
+        "summary": "현재 가상 세션의 PG 시도 이력",
+        "responses": {
+          "200": {
+            "description": "가상 승인·거절·미승인 시간 초과 이벤트"
+          }
+        }
+      }
+    },
+    "/api/contracts": {
+      "get": {
+        "summary": "현재 데모 세션의 PDF 계약 이력 및 SHA-256 검사",
+        "responses": {
+          "200": {
+            "description": "계약 목록"
+          }
+        }
+      }
+    },
+    "/api/contracts/{documentId}/pdf": {
+      "get": {
+        "summary": "무결성 검증 후 가상 서명 PDF 다운로드",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "문서 없음"
+          },
+          "409": {
+            "description": "무결성 오류"
+          }
+        }
+      }
+    },
+    "/api/demo-role": {
+      "post": {
+        "summary": "시연 역할 토큰 발급",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "role"
+                ],
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "consumer",
+                      "expert",
+                      "admin",
+                      "review"
+                    ]
+                  },
+                  "expertId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "15분 유효 시연 토큰"
+          }
+        }
+      }
+    },
+    "/api/operations": {
+      "get": {
+        "summary": "세션 운영 지표·등재·일정·계정 설정",
+        "responses": {
+          "200": {
+            "description": "현재 시연 세션 데이터"
+          }
+        }
+      }
+    },
+    "/api/expert-qr": {
+      "get": {
+        "summary": "승인 가상 전문가 프로필 QR",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG QR"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DemoRole": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Demo-Role",
+        "description": "시연용 역할 토큰. 실제 사용자 인증이 아님."
+      }
+    }
+  }
+}

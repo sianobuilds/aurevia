@@ -1,0 +1,1 @@
+Bundled QR encoder: QRCode for JavaScript, copyright (c) 2009 Kazuhiko Arase, MIT; adapted by qrcode-terminal (Apache-2.0). Original notices are in vendor/qr/index.js and vendor/qr/LICENSE. See vendor source headers.
